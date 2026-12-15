@@ -1,0 +1,41 @@
+{
+  "name": "base-x402-mcp",
+  "version": "1.0.0",
+  "description": "Base USDC receipt verification, wallet activity, gas and Markdown via x402 over MCP stdio",
+  "license": "MIT",
+  "type": "module",
+  "repository": "github:josher0113/base-x402-mcp",
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "x402",
+    "base",
+    "usdc",
+    "ai-agents"
+  ],
+  "bin": {
+    "base-x402-mcp": "./dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "test": "node --test test/live.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "@x402/evm": "2.34.0",
+    "@x402/fetch": "2.34.0",
+    "viem": "2.58.13",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "typescript": "5.9.3"
+  }
+}
