@@ -41,7 +41,7 @@ function validate(response: Response, price: Price) {
   }).parse(challenge);
 }
 
-async function request(path: string, price?: Price, query?: Record<string,string>, body?: object) {
+async function request(path: string, price?: Price, query?: Record<string,string>, body?: object, allowPayment = true) {
   try {
     const url = new URL(path, origin);
     if (query) url.search = new URLSearchParams(query).toString();
@@ -56,7 +56,7 @@ async function request(path: string, price?: Price, query?: Record<string,string
       return response;
     };
     let send = guarded;
-    const key = price && process.env.BASE_PRIVATE_KEY?.trim();
+    const key = allowPayment && price && process.env.BASE_PRIVATE_KEY?.trim();
     if (key) {
       const account = privateKeyToAccount(z.templateLiteral(["0x", z.string()]).parse(key));
       const client = new x402Client().register(network, new ExactEvmScheme(account));
@@ -86,9 +86,10 @@ server.registerTool("verify_base_usdc_receipt", {
   inputSchema: receipt
 }, args => request("/v1/receipt", "0.02", args));
 
+const batch = z.strictObject({ checks: z.array(receipt).min(1).max(10).describe("One to ten transaction hashes paired with their expected USDC recipients.") });
 server.registerTool("verify_base_usdc_receipt_batch", {
   description: "Reconcile multiple Base USDC payments for 0.02 USDC per batch. Returns summary counts and a result per check. Pending or unavailable receipts are inconclusive.",
-  inputSchema: z.strictObject({ checks: z.array(receipt).min(1).max(10).describe("One to ten transaction hashes paired with their expected USDC recipients.") })
+  inputSchema: batch
 }, args => request("/v1/receipt-batch", "0.02", undefined, args));
 
 server.registerTool("html_to_markdown", {
@@ -112,4 +113,43 @@ server.registerTool("get_x402_service_info", {
   inputSchema: z.strictObject({})
 }, () => request("/.well-known/x402"));
 
-await server.connect(new StdioServerTransport());
+async function runBatch(args: string[]) {
+  const pay = args.length === 1 && args[0] === "--pay-0.02-usdc";
+  if (args.length && !pay) {
+    console.error("Usage: base-x402-mcp --batch [--pay-0.02-usdc] < checks.json");
+    process.exitCode = 2;
+    return;
+  }
+  if (pay && !process.env.BASE_PRIVATE_KEY?.trim()) {
+    console.error("Payment requires BASE_PRIVATE_KEY in the buyer environment.");
+    process.exitCode = 2;
+    return;
+  }
+  let body: z.infer<typeof batch>;
+  try {
+    let input = "";
+    for await (const chunk of process.stdin.setEncoding("utf8")) {
+      input += chunk;
+      if (Buffer.byteLength(input) > 8192) throw new Error();
+    }
+    body = batch.parse(JSON.parse(input.replace(/^\uFEFF/, "")));
+  } catch {
+    console.error('Expected JSON on stdin (max 8 KiB) with 1–10 checks, each containing a tx hash and a to address.');
+    process.exitCode = 2;
+    return;
+  }
+  const reply = await request("/v1/receipt-batch", "0.02", undefined, body, pay);
+  const data = reply.structuredContent;
+  if (!pay && data.status === 402 && data.paid === false) {
+    data.instructions = "To purchase this batch, configure BASE_PRIVATE_KEY locally and repeat with --batch --pay-0.02-usdc.";
+  } else if (reply.isError) {
+    process.exitCode = 1;
+  }
+  console.log(JSON.stringify(data));
+}
+
+if (process.argv[2] === "--batch") {
+  await runBatch(process.argv.slice(3));
+} else {
+  await server.connect(new StdioServerTransport());
+}

@@ -15,6 +15,37 @@ Start with Node.js 22+, npm and Git. Run `npx -y github:josher0113/base-x402-mcp
 
 Use a 32-byte transaction hash and 20-byte addresses, all hex prefixed with `0x`. The `to` field is the expected recipient of the transfer you are checking. Discovery status reflects catalog reachability only.
 
+## Check a batch from the terminal
+
+Use Node.js 22+, npm and Git. No MCP host is required. Save this example as `checks.json` and replace the sample values with public Base transaction hashes and expected recipients. Include up to ten entries.
+
+```json
+{
+  "checks": [
+    {
+      "tx": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "to": "0x1111111111111111111111111111111111111111"
+    }
+  ]
+}
+```
+
+Get a free live quote. This sends the checks to the API and disables signing even when a buyer key is configured.
+
+```sh
+npx -y github:josher0113/base-x402-mcp --batch < checks.json
+```
+
+In PowerShell use `Get-Content -Raw checks.json | npx -y github:josher0113/base-x402-mcp --batch`.
+
+Review the returned network, recipient and price. To **spend 0.02 USDC for the entire batch**, use a reviewed local build with the [buyer environment](#optional-buyer-payments) configured.
+
+```sh
+node dist/index.js --batch --pay-0.02-usdc < checks.json
+```
+
+The command writes JSON to stdout. A quote has `status: 402` and `paid: false`. For a purchased report, review each result and compare the transferred amount with the expected invoice amount. Pending or unavailable receipts need follow-up. Exit codes are 0 for a quote or successful request, 1 for a request error and 2 for invalid inputs or missing buyer configuration.
+
 ## Explore on Glama
 
 Browse the [Base x402 MCP listing](https://glama.ai/mcp/servers/josher0113/base-x402-mcp) for tool details and quality checks. Use [MCP Inspector](https://glama.ai/mcp/inspector) to explore discovery without a wallet.
