@@ -15,6 +15,10 @@ Start with Node.js 22+, npm and Git. Run `npx -y github:josher0113/base-x402-mcp
 
 Use a 32-byte transaction hash and 20-byte addresses, all hex prefixed with `0x`. The `to` field is the expected recipient of the transfer you are checking. Discovery status reflects catalog reachability only.
 
+## Explore on Glama
+
+Browse the [Base x402 MCP listing](https://glama.ai/mcp/servers/josher0113/base-x402-mcp) for tool details and quality checks. Use [MCP Inspector](https://glama.ai/mcp/inspector) to explore discovery without a wallet.
+
 ## Quick start
 
 Merge the relevant configuration into your client and restart. Ask it to call `get_x402_service_info` with `{}`, then try `get_base_gas` to see the live price without a key.
