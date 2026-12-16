@@ -1,4 +1,6 @@
 # base-x402-mcp
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-josher0113-base-x402-mcp-d6c9471b/badge.svg)](https://www.tensorblock.co/mcp/servers/github-josher0113-base-x402-mcp-d6c9471b)
+
 
 Local TypeScript MCP server over stdio for [Base Agent APIs](https://base-receipt-proof.likeable-quart.workers.dev). Verify native USDC receipts individually or in batches, inspect public wallet activity, estimate gas and extract Markdown.
 
