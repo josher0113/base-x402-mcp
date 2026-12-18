@@ -12,6 +12,7 @@ Start with Node.js 22+, npm and Git. Run `npx -y github:josher0113/base-x402-mcp
 | html_to_markdown | `url` (public HTTP or HTTPS, up to 2048 characters) | 0.01 |
 | check_base_wallet | `address` | 0.02 |
 | get_base_gas | `{}` | 0.01 |
+| check_x402_seller | `url`, optional `method` | Free; keyless vet402 lookup |
 
 Use a 32-byte transaction hash and 20-byte addresses, all hex prefixed with `0x`. The `to` field is the expected recipient of the transfer you are checking. Discovery status reflects catalog reachability only.
 
@@ -49,6 +50,16 @@ The command writes JSON to stdout. A quote has `status: 402` and `paid: false`. 
 ## Explore on Glama
 
 Browse the [Base x402 MCP listing](https://glama.ai/mcp/servers/josher0113/base-x402-mcp) for tool details and quality checks. Use [MCP Inspector](https://glama.ai/mcp/inspector) to explore discovery without a wallet.
+
+## Free seller preflight
+
+`check_x402_seller` calls vet402's public, keyless `GET /api/v1/check` route. It returns vet402's recorded decision, `record_url` when one exists, and the seller directory. The call is free and read-only; it neither makes a purchase nor proves that this caller has paid. A Base Agent APIs HTTP 402 response is only an unpaid quote.
+
+Canonical project logo: [SVG](https://raw.githubusercontent.com/josher0113/base-x402-mcp/main/assets/base-x402-mcp.svg).
+
+Official project/operator X profile: none.
+
+[Live vet402 check](https://vet402.com/api/v1/check?url=https%3A%2F%2Fbase-receipt-proof.likeable-quart.workers.dev%2Fv1%2Freceipt) · [vet402 seller directory](https://vet402.com/sellers) · [API reference](https://vet402.com/docs/api)
 
 ## Quick start
 
