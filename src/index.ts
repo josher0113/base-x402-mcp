@@ -4,6 +4,7 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { wrapFetchWithPayment, x402Client } from "@x402/fetch";
 import { ExactEvmScheme } from "@x402/evm/exact/client";
 import { privateKeyToAccount } from "viem/accounts";
+import { isIP } from "node:net";
 import { z } from "zod";
 
 const origin = "https://base-receipt-proof.likeable-quart.workers.dev";
@@ -112,6 +113,41 @@ server.registerTool("get_x402_service_info", {
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: true },
   inputSchema: z.strictObject({})
 }, () => request("/.well-known/x402"));
+
+const vet402Check = z.strictObject({
+  url: z.url({ protocol: /^https?$/ }).max(2048)
+    .describe("Public x402 seller URL to check. This free lookup does not make a payment."),
+  method: z.enum(["GET", "POST"]).optional()
+    .describe("Optional HTTP method of the seller resource. Defaults to the service's recorded method.")
+});
+server.registerTool("check_x402_seller", {
+  description: "Run a free, keyless vet402 preflight for a public x402 seller and return its recorded decision, a seller-record link when one exists, and the seller directory. This reads evidence vet402 has already recorded; it does not make a purchase or prove that this caller paid.",
+  annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: true },
+  inputSchema: vet402Check
+}, async ({ url, method }) => {
+  try {
+    const seller = new URL(url);
+    if (seller.protocol !== "https:" || seller.username || seller.password || isIP(seller.hostname) ||
+        seller.hostname === "localhost" || seller.hostname.endsWith(".localhost") ||
+        seller.hostname.endsWith(".local") || seller.hostname.endsWith(".internal")) {
+      return result({ error: "Use a public HTTPS URL without credentials or a local hostname." }, true);
+    }
+    const api = new URL("https://vet402.com/api/v1/check");
+    api.searchParams.set("url", seller.href);
+    if (method) api.searchParams.set("method", method);
+    const response = await fetch(api, { redirect: "error", signal: AbortSignal.timeout(15000) });
+    const text = await response.text();
+    if (!response.ok) return result({ status: response.status, error: "vet402 lookup failed." }, true);
+    let data: Record<string, unknown>;
+    try { data = JSON.parse(text); } catch { return result({ error: "vet402 returned invalid JSON." }, true); }
+    const sellerRecordUrl = typeof data.record_url === "string" ? data.record_url : null;
+    return result({ ...data, seller_record_url: sellerRecordUrl,
+      seller_directory_url: "https://vet402.com/sellers",
+      lookup_paid: false, payment_evidence: "This response reflects vet402's recorded evidence only; it does not prove that this caller paid." });
+  } catch {
+    return result({ error: "vet402 lookup failed. Check the public URL and try again later." }, true);
+  }
+});
 
 async function runBatch(args: string[]) {
   const pay = args.length === 1 && args[0] === "--pay-0.02-usdc";
