@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">Base x402 MCP</title>
+  <desc id="desc">A blue Base-inspired hexagon with a white payment checkmark and connected tool nodes.</desc>
+  <rect width="512" height="512" rx="112" fill="#155eef"/>
+  <path d="M256 72 416 164v184L256 440 96 348V164z" fill="none" stroke="#8db5ff" stroke-width="18"/>
+  <path d="m174 258 52 52 112-120" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="32"/>
+  <circle cx="128" cy="128" r="22" fill="#fff"/>
+  <circle cx="384" cy="384" r="22" fill="#fff"/>
+</svg>
